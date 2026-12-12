@@ -5,6 +5,14 @@ on:
     branches: [main]
     paths:
       - "package.json"
+      - "package-lock.json"
+      - "src/**"
+      - "public/**"
+      - "electron/**"
+      - "scripts/**"
+      - "supabase/**"
+      - "next.config.mjs"
+      - "build-resources/**"
       - ".github/workflows/release-windows.yml"
   workflow_dispatch:
 
@@ -15,7 +23,6 @@ jobs:
   release:
     runs-on: windows-latest
     env:
-      # Build-only placeholders satisfy the Zod env schema. Real runtime secrets stay in the user's AppData config.
       NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
       SUPABASE_SERVICE_ROLE_KEY: ci-build-placeholder
       OPENAI_API_KEY: ci-build-placeholder
@@ -37,12 +44,8 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
-      # electron-builder requires the version tag to exist before it can publish
-      # a stable GitHub Release. The previous workflow tried to create the release
-      # before creating the tag, so GitHub rejected it with HTTP 422 and latest.yml
-      # was never uploaded.
       - name: Ensure version tag exists
         uses: actions/github-script@v7
         with:
