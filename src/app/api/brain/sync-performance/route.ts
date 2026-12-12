@@ -31,9 +31,9 @@ export async function POST(req: Request) {
         ["reactions", Number(data.reactions?.summary?.total_count || 0)]
       ];
       for (const [metric_name, metric_value] of values) {
-        const { error: insertError } = await supabase.from("analytics").insert({
+        const { error: insertError } = await supabase.from("analytics").upsert({
           post_id: post.id, metric_name, metric_value, captured_at: new Date().toISOString()
-        });
+        }, { onConflict: "post_id,metric_name" });
         if (insertError) throw new Error(insertError.message);
       }
       results.push({ postId: post.id, synced: true });
