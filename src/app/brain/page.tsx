@@ -14,15 +14,31 @@ export default function BrainPage() {
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState("");
   const [plan,setPlan]=useState<any>(null);
+  const [dnaForm,setDnaForm]=useState({positioning:"",tone:"",captionStyle:"",audienceSegments:"",verifiedClaims:"",prohibitedClaims:"",differentiators:""});
   const load=useCallback(async()=>{
     const r=await fetch("/api/brain/overview",{cache:"no-store"});const j=await r.json();
     if(!r.ok)throw new Error(j.error||"Không tải được AI Brain");setData(j);
+    setDnaForm({
+      positioning:j.dna?.positioning||"",
+      tone:String(j.dna?.voice_rules?.tone||""),
+      captionStyle:String(j.dna?.voice_rules?.caption_style||""),
+      audienceSegments:Array.isArray(j.dna?.audience_segments)?j.dna.audience_segments.join("\\n"):"",
+      verifiedClaims:Array.isArray(j.dna?.verified_claims)?j.dna.verified_claims.join("\\n"):"",
+      prohibitedClaims:Array.isArray(j.dna?.prohibited_claims)?j.dna.prohibited_claims.join("\\n"):"",
+      differentiators:Array.isArray(j.dna?.differentiators)?j.dna.differentiators.join("\\n"):""
+    });
   },[]);
   useEffect(()=>{void load().catch(e=>setMessage(e.message));},[load]);
   async function run(path:string,body?:unknown){
     setBusy(true);setMessage("");
     try{const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})});const j=await r.json();if(!r.ok)throw new Error(j.error||"Thao tác thất bại");if(j.plan)setPlan(j.plan);setMessage(j.message||"Đã hoàn tất.");await load();}
     catch(e){setMessage(e instanceof Error?e.message:"Có lỗi xảy ra.");}
+    finally{setBusy(false);}
+  }
+  async function saveDna(){
+    setBusy(true);setMessage("");
+    try{const r=await fetch("/api/brain/dna",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(dnaForm)});const j=await r.json();if(!r.ok)throw new Error(j.error||"Không lưu được Brand DNA");setMessage("Đã lưu Brand DNA. Kế hoạch và bài viết mới sẽ sử dụng dữ liệu này.");await load();}
+    catch(e){setMessage(e instanceof Error?e.message:"Lỗi lưu Brand DNA.");}
     finally{setBusy(false);}
   }
   const scores=data?.evaluations||[];
@@ -39,7 +55,17 @@ export default function BrainPage() {
     <section className="panel">
       <h2>Giai đoạn 1 · Content Intelligence</h2>
       <h3>{data?.brand?.page_name||"Bầu Pizza Quỳnh Lưu"}</h3>
-      <p>{data?.dna?.positioning||"Chưa có dữ liệu định vị thương hiệu."}</p>
+      <p className="muted">Brand DNA là nền tảng giọng nói và định vị mà AI sử dụng xuyên suốt. Chỉnh sửa các trường dưới đây bằng thông tin đã xác minh.</p>
+      <div className="formgrid">
+        <label className="field"><span>Định vị thương hiệu</span><textarea value={dnaForm.positioning} onChange={e=>setDnaForm({...dnaForm,positioning:e.target.value})}/></label>
+        <label className="field"><span>Khách hàng mục tiêu (mỗi dòng một nhóm)</span><textarea value={dnaForm.audienceSegments} onChange={e=>setDnaForm({...dnaForm,audienceSegments:e.target.value})}/></label>
+        <label className="field"><span>Giọng văn</span><textarea value={dnaForm.tone} onChange={e=>setDnaForm({...dnaForm,tone:e.target.value})}/></label>
+        <label className="field"><span>Quy tắc viết caption</span><textarea value={dnaForm.captionStyle} onChange={e=>setDnaForm({...dnaForm,captionStyle:e.target.value})}/></label>
+        <label className="field"><span>Điểm khác biệt có căn cứ</span><textarea value={dnaForm.differentiators} onChange={e=>setDnaForm({...dnaForm,differentiators:e.target.value})}/></label>
+        <label className="field"><span>Thông tin / tuyên bố đã xác minh</span><textarea value={dnaForm.verifiedClaims} onChange={e=>setDnaForm({...dnaForm,verifiedClaims:e.target.value})}/></label>
+        <label className="field"><span>Điều AI tuyệt đối không được nói</span><textarea value={dnaForm.prohibitedClaims} onChange={e=>setDnaForm({...dnaForm,prohibitedClaims:e.target.value})}/></label>
+      </div>
+      <button className="btn" disabled={busy} onClick={()=>void saveDna()}>Lưu Brand DNA</button>
       <div className="formgrid">
         {(data?.pillars||[]).map(p=><article className="stat" key={p.slug}><b>{p.name}</b><p className="muted">{p.description}</p><strong>{Math.round(p.target_share*100)}% mục tiêu</strong></article>)}
       </div>
