@@ -33,7 +33,7 @@ async function callApi(path) {
 let lastGenerateKey = '';
 let lastPublishMinute = '';
 
-console.log(`[Scheduler] Đang chạy. Múi giờ ${TZ}; tạo bài 10:30 và 17:00; kiểm tra đăng mỗi phút.`);
+console.log(`[Scheduler] Đang chạy. Múi giờ ${TZ}; tạo bài 10:30 và 17:30; kiểm tra đăng mỗi phút.`);
 console.log('[Scheduler] Giữ cửa sổ này và cửa sổ Next.js luôn mở để lịch chạy.');
 
 async function tick() {
@@ -43,7 +43,7 @@ async function tick() {
   // One generation pass on startup, then at each configured posting slot.
   const startupKey = `${now.date}-startup`;
   const dueSlot = (now.hour === 10 && now.minute >= 30 && now.minute <= 34) ||
-                  (now.hour === 17 && now.minute >= 0 && now.minute <= 4);
+                  (now.hour === 17 && now.minute >= 30 && now.minute <= 34);
   if (!lastGenerateKey || (dueSlot && lastGenerateKey !== minuteKey)) {
     await callApi('/api/cron/generate');
     lastGenerateKey = dueSlot ? minuteKey : startupKey;
