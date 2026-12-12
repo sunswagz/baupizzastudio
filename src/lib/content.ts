@@ -57,7 +57,8 @@ function addDirectionsLink(caption: string, mapsUrl?: string): string {
 
 export async function generatePost(
   slotLabel: string,
-  imageUrl?: string
+  imageUrl?: string,
+  strategyBrief?: string
 ): Promise<GeneratedPost> {
   // Always load the latest saved brand memory; never rely only on hard-coded defaults.
   const { data: brand, error: brandError } = await supabase
@@ -163,6 +164,9 @@ ${JSON.stringify(facts, null, 2)}
 
 KHUNG / NGỮ CẢNH ĐĂNG:
 ${slotLabel}
+
+ĐỊNH HƯỚNG CHIẾN LƯỢC TUẦN (nếu có):
+${strategyBrief || "Tự chọn trụ cột phù hợp dựa trên ảnh và hồ sơ thương hiệu."}
 
 CÁC BÀI GẦN ĐÂY — CHỈ DÙNG ĐỂ TRÁNH LẶP:
 ${JSON.stringify(recent, null, 2)}
