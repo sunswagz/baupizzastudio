@@ -1,62 +1,50 @@
-# Auto Content Studio — Bầu Pizza Quỳnh Lưu
+# Bầu Pizza Auto Content Studio
 
-MVP scaffold: generate two daily Facebook Page posts, store them in Supabase, and publish through Meta Graph API.
+Desktop-first content operations for Bầu Pizza Quỳnh Lưu, built with Next.js, Electron, Supabase, OpenAI and Meta Graph API.
 
-## Architecture
-- Next.js App Router: dashboard/API surface
-- Supabase Postgres: brand config, content queue, publish logs
-- OpenAI API: Vietnamese post copy + image prompt
-- OpenAI image generation: optional image asset generation (wire an image-capable API workflow)
-- Meta Graph API: Page photo publishing
-- Cron: call protected `/api/cron/generate` and `/api/cron/publish`
+## AI Content Brain
 
-## Safety / launch gates
-1. Do not put Meta tokens in browser code. Store `META_PAGE_ACCESS_TOKEN` as a server secret.
-2. Obtain a Page access token for a person who has the Page `CREATE_CONTENT` task and grant `pages_manage_posts`, `pages_read_engagement`, `pages_show_list` as applicable. App review / business verification may be required depending on app mode and users.
-3. Initially keep `AUTO_PUBLISH=false`. The generator can fill the queue, but publishing stays paused. Test image and copy quality, publish one test post, then set true only after checking factual details, image rights, prices, address, phone, opening hours and offers.
-4. AI must never invent prices, promotions, delivery coverage, address, phone or opening hours. Add verified facts in `BRAND_FACTS`.
-5. Implement rate limits, retries, idempotency and monitoring before production.
+The application includes three connected intelligence layers:
+
+1. **Content Intelligence** — brand DNA, verified business facts, five editorial pillars, recent-post memory and a 14-slot weekly plan (10:30 and 17:30, Asia/Ho_Chi_Minh).
+2. **Self-Critic** — evaluates each generated caption across eight weighted criteria. It may rewrite once, then re-evaluates. A post is eligible for automatic or manual publishing only if it passes the quality gate (weighted score >= 82/100 and factual-safety score >= 95/100).
+3. **Learning Brain** — syncs real Facebook reactions, comments and shares for published posts. It does not invent performance data and does not make claims until at least five posts and real engagement snapshots exist. Evidence-based insights feed into the next weekly plan.
+
+The AI uses the model configured in `OPENAI_MODEL`; the default is `gpt-6.2-sol`. The model name must be available to the API key on the account.
+
+## Data and security
+
+- Supabase stores brand profile, brand DNA, media library, weekly plans, content queue, quality evaluations, performance snapshots and publish logs.
+- Keep `SUPABASE_SERVICE_ROLE_KEY`, `OPENAI_API_KEY`, `META_PAGE_ACCESS_TOKEN` and `CRON_SECRET` server-side only.
+- Desktop configuration is stored in the current Windows user's application-data folder. Never commit `.env.local`.
+- Automatic publishing remains controlled by `AUTO_PUBLISH=false` until the owner has verified the content, Page identity and token.
 
 ## Setup
 
-```bash
-cp .env.example .env.local
-npm install
-npm run dev
-```
+1. Install dependencies with `npm ci`.
+2. Create `.env.local` from `.env.example`.
+3. Run the Supabase SQL migrations in order: `001_init.sql`, `002_media_assets.sql`, `003_media_rotation.sql`, then `004_ai_content_brain.sql`.
+4. Run `npm run typecheck` and `npm run build`.
+5. Run `npm run dev` for development or `npm run desktop:dist` to package Windows Desktop.
 
-Create a Supabase project and run `supabase/migrations/001_init.sql` in its SQL editor.
+## Desktop scheduler
 
-Set these environment variables in local development and deployment:
-- `NEXT_PUBLIC_SUPABASE_URL`
-- `SUPABASE_SERVICE_ROLE_KEY` (server only)
-- `OPENAI_API_KEY`
-- `OPENAI_MODEL` (e.g. a currently available text model)
-- `META_GRAPH_VERSION` (set to the version enabled for your Meta app; docs currently show v27.0)
-- `META_PAGE_ID`
-- `META_PAGE_ACCESS_TOKEN`
-- `CRON_SECRET`
-- `AUTO_PUBLISH=false`
-- `BRAND_FACTS` (verified business facts; JSON string)
+The Electron desktop process starts the local Next.js server and local scheduler. The app must remain running for local scheduled generation and publishing. The scheduler uses Vietnam time and checks publishing once per minute. Posting slots are 10:30 and 17:30.
 
-## Schedule
-Timezone: `Asia/Ho_Chi_Minh`. Suggested posting times: 10:30 and 17:30 local time. Configure your hosting cron to call:
-- `POST /api/cron/generate` twice daily with `Authorization: Bearer $CRON_SECRET`
-- `POST /api/cron/publish` every 5–10 minutes with the same header
+## Meta requirements
 
-Example Vercel cron is in `vercel.json`; note Vercel cron timezone behavior may be UTC depending on plan/configuration. Prefer a scheduler that explicitly supports `Asia/Ho_Chi_Minh`, or convert 10:30/17:30 ICT to 03:30/10:30 UTC.
+Publishing needs a Page access token and the Page task/permissions required by Meta for publishing. Performance sync reads post reactions, comments and shares and may require `pages_read_engagement` and the Page's relevant analysis task. If Meta denies access, the app displays the API error and Learning Brain does not fabricate substitute values.
 
-## API
-- `POST /api/cron/generate`: creates the next due slots, generates copy and image, uploads image to the public `post-images` bucket, and queues the post idempotently.
-- `POST /api/cron/publish`: publishes due queued posts only when `AUTO_PUBLISH=true`.
+## AI Brain screens and endpoints
 
-## Publishing
-The MVP generates one image + caption and publishes them via `POST /{page-id}/photos` using a publicly reachable image URL. Image storage uses a public Supabase Storage bucket so Meta can fetch the image URL. Do not expose private bucket URLs or tokens.
+- `/brain` — brand DNA, content pillars, weekly plan, quality scores and learning status.
+- `POST /api/brain/weekly-plan` — create a 7-day, 14-slot plan.
+- `POST /api/brain/sync-performance` — sync actual post engagement counters.
+- `GET /api/brain/overview` — current Brain state and evidence summary.
 
-## Next implementation steps
-1. Add authenticated dashboard login (Supabase Auth) and RLS policies.
-2. Add real image generation + upload to Supabase Storage.
-3. Add preview/edit/approve screen and pause switch.
-4. Add token health check and Page identity check.
-5. Add retry backoff, dead-letter status and notifications.
-6. Add Meta insights ingestion after publish permissions are confirmed.
+## Publishing guardrails
+
+- Posts that fail the AI quality gate stay as drafts and are excluded from automatic publishing.
+- Manual publishing is also blocked until the post passes the quality gate.
+- Prices, promotions, menu items, delivery terms, phone, address and opening hours must come from verified brand facts.
+- Learning insights are observations, not causal proof; small samples must not be treated as certainty.
