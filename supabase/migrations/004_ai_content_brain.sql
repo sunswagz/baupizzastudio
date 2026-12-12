@@ -84,3 +84,10 @@ create table if not exists public.media_assets (
 alter table public.content_posts
   add column if not exists media_asset_id uuid references public.media_assets(id) on delete set null;
 create index if not exists media_assets_brand_active_idx on public.media_assets(brand_id, is_active, last_used_at);
+
+-- Keep one current snapshot per post/metric so repeated syncs do not inflate totals.
+delete from public.analytics a using public.analytics b
+where a.post_id = b.post_id and a.metric_name = b.metric_name
+  and a.captured_at < b.captured_at;
+create unique index if not exists analytics_post_metric_unique
+  on public.analytics(post_id, metric_name);
