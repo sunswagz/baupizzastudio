@@ -63,7 +63,7 @@ export async function generatePost(
   // Always load the latest saved brand memory; never rely only on hard-coded defaults.
   const { data: brand, error: brandError } = await supabase
     .from("brand_profiles")
-    .select("page_name,brand_facts")
+    .select("id,page_name,brand_facts")
     .eq("slug", "bau-pizza-quynh-luu")
     .single();
 
@@ -71,6 +71,7 @@ export async function generatePost(
     throw new Error(`Không đọc được trí nhớ thương hiệu: ${brandError.message}`);
   }
 
+  const { data: brandDna } = await supabase.from("brand_dna").select("*").eq("brand_id", brand.id).maybeSingle();
   const savedFacts = (brand?.brand_facts || {}) as Record<string, unknown>;
   const facts = cleanFacts({
     ...brandFacts,
@@ -161,6 +162,9 @@ Trả về đúng JSON theo schema. "topic" là tiêu đề nội bộ ngắn, k
   const userText = `
 THƯƠNG HIỆU:
 ${JSON.stringify(facts, null, 2)}
+
+BRAND DNA:
+${JSON.stringify(brandDna || {}, null, 2)}
 
 KHUNG / NGỮ CẢNH ĐĂNG:
 ${slotLabel}
