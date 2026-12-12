@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { authorized } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import { generatePost, selectAndUseLibraryImage } from "@/lib/content";
-import { createWeeklyPlan, runQualityGate } from "@/lib/brain";
+import { createWeeklyPlan } from "@/lib/brain";
+import { validateGeneratedPost } from "@/lib/quality";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -64,28 +65,23 @@ export async function POST(request: Request) {
     try {
       const selected = await selectAndUseLibraryImage(brand.id);
       const generated = await generatePost(slot,selected.imageUrl,strategyBrief);
+      const { data: recent } = await supabase.from("content_posts").select("caption")
+        .eq("brand_id",brand.id).order("scheduled_at",{ascending:false}).limit(20);
+      const check = validateGeneratedPost({
+        topic: generated.topic, caption: generated.caption,
+        recentCaptions: (recent || []).map((p:{caption:string})=>p.caption)
+      });
+      const finalStatus = check.passed ? "queued" : "draft";
       const { data: inserted, error: insertError } = await supabase.from("content_posts").insert({
-        brand_id:brand.id,slot_key:slotKey,scheduled_at:scheduled.toISOString(),status:"draft",
+        brand_id:brand.id,slot_key:slotKey,scheduled_at:scheduled.toISOString(),status:finalStatus,
         topic:generated.topic,caption:generated.caption,image_prompt:generated.image_prompt,
         image_url:selected.imageUrl,media_asset_id:selected.assetId,
         content_pillar:planItem?.pillar || null,creative_angle:planItem?.angle || null,
-        strategy_notes:planItem?.objective || null
+        strategy_notes:planItem?.objective || null,quality_score:check.score,quality_passed:check.passed,
+        error_message:check.issues.length ? check.issues.join(" ") : null
       }).select("id").single();
       if (insertError || !inserted) throw new Error(insertError?.message || "Không lưu được bài.");
-      const { data: recent } = await supabase.from("content_posts").select("caption")
-        .eq("brand_id",brand.id).neq("id",inserted.id).order("scheduled_at",{ascending:false}).limit(15);
-      const gate = await runQualityGate({
-        postId:inserted.id,topic:generated.topic,caption:generated.caption,imageUrl:selected.imageUrl,
-        brandFacts:(brand.brand_facts||{}) as Record<string,unknown>,
-        recentCaptions:(recent||[]).map((p:{caption:string})=>p.caption)
-      });
-      const finalStatus = gate.review.passed ? "queued" : "draft";
-      const { error: updateError } = await supabase.from("content_posts").update({
-        caption:gate.caption,quality_score:gate.review.total_score,quality_passed:gate.review.passed,
-        status:finalStatus,updated_at:new Date().toISOString()
-      }).eq("id",inserted.id);
-      if (updateError) throw new Error("Không cập nhật được kết quả AI Brain: "+updateError.message);
-      results.push({id:inserted.id,slotKey,status:finalStatus,qualityScore:gate.review.total_score,qualityPassed:gate.review.passed,rewriteApplied:gate.rewriteApplied});
+      results.push({id:inserted.id,slotKey,status:finalStatus,qualityScore:check.score,qualityPassed:check.passed,qualityIssues:check.issues});
     } catch (e) {
       results.push({slotKey,error:e instanceof Error?e.message:"Lỗi không xác định"});
     }
