@@ -37,6 +37,7 @@ export async function POST(request: Request) {
     try { plan = await createWeeklyPlan(brand.id,weekStart); }
     catch (e) { return NextResponse.json({ error: "Không lập được kế hoạch tuần: " + (e instanceof Error ? e.message : "unknown") }, { status: 500 }); }
   }
+  if (!plan) return NextResponse.json({ error: "Kế hoạch tuần không khả dụng." }, { status: 500 });
   const dayOffset = ({Mon:0,Tue:1,Wed:2,Thu:3,Fri:4,Sat:5,Sun:6} as Record<string,number>)[parts.weekday] ?? 0;
   const planPosts = Array.isArray(plan.plan_json) ? plan.plan_json : [];
   const results = [];
