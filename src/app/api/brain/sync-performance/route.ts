@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { env } from "@/lib/env";
 import { supabase } from "@/lib/supabase";
+import { buildLearningSummary } from "@/lib/brain";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -41,6 +42,25 @@ export async function POST(req: Request) {
       results.push({ postId: post.id, synced: false, error: e instanceof Error ? e.message : "Unknown error" });
     }
   }
-  return NextResponse.json({ ok: true, synced: results.filter(x => x.synced).length, results,
-    note: "Đã lấy số lượt chia sẻ, bình luận và cảm xúc hiện có từ Meta. Dữ liệu có thể cần quyền pages_read_engagement." });
+
+  const { data: brand, error: brandError } = await supabase.from("brand_profiles")
+    .select("id").eq("slug", "bau-pizza-quynh-luu").single();
+  let learning: unknown = null;
+  let learningError: string | null = null;
+  if (brandError || !brand) {
+    learningError = brandError?.message || "Không tìm thấy hồ sơ thương hiệu.";
+  } else {
+    try { learning = await buildLearningSummary(brand.id); }
+    catch (e) { learningError = e instanceof Error ? e.message : "Không tổng hợp được Learning Brain."; }
+  }
+
+  return NextResponse.json({
+    ok: true,
+    synced: results.filter(x => x.synced).length,
+    failed: results.filter(x => !x.synced).length,
+    results,
+    learning,
+    learningError,
+    note: "Số liệu được lấy trực tiếp từ Meta. Learning Brain chỉ rút ra quan sát khi có đủ dữ liệu thật; không tự tạo lượt tương tác."
+  });
 }
