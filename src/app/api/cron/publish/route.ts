@@ -10,7 +10,7 @@ export async function POST(request: Request) {
   if (env.AUTO_PUBLISH !== 'true') return NextResponse.json({ ok: true, paused: true, message: 'AUTO_PUBLISH is false; no posts published.' });
 
   const { data: posts, error } = await supabase.from('content_posts').select('*')
-    .eq('status','queued').lte('scheduled_at',new Date().toISOString()).not('image_url','is',null)
+    .eq('status','queued').eq('quality_passed',true).lte('scheduled_at',new Date().toISOString()).not('image_url','is',null)
     .order('scheduled_at',{ ascending: true }).limit(3);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   const results = [];
