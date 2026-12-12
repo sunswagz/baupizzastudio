@@ -7,7 +7,7 @@ type Overview = {
   pillars?: Array<{slug:string;name:string;description:string;target_share:number}>;
   evaluations?: Array<{total_score:number;passed:boolean;rewrite_applied:boolean;created_at:string}>;
   plans?: Array<{id:string;week_start:string;rationale:string;status:string}>;
-  learning?: {enough_data:boolean;message?:string;observations?:Array<{segment:string;metrics:Record<string,number>}>};
+  learning?: {enough_data:boolean;message?:string;observations?:Array<{segment:string;metrics:Record<string,number>}>;insights?:Array<{insight:string;confidence:number}>};
 };
 export default function BrainPage() {
   const [data,setData]=useState<Overview|null>(null);
@@ -59,7 +59,7 @@ export default function BrainPage() {
       <h2>Giai đoạn 3 · Learning Brain</h2>
       <p>{data?.learning?.enough_data? "Đã tổng hợp dữ liệu tương tác thực tế từ Meta. AI chỉ được phép rút ra xu hướng có bằng chứng.":(data?.learning?.message||"Chưa có dữ liệu hiệu quả thực tế.")}</p>
       <button className="btn" disabled={busy} onClick={()=>run("/api/brain/sync-performance")}>{busy?"Đang đồng bộ...":"Đồng bộ tương tác thật từ Facebook"}</button>
-      {data?.learning?.observations?.map(x=><p key={x.segment}><b>{x.segment}:</b> {Object.entries(x.metrics).map(([k,v])=>k+" "+v).join(" · ")}</p>)}
+      {data?.learning?.observations?.map(x=><p key={x.segment}><b>{x.segment}:</b> {Object.entries(x.metrics).map(([k,v])=>k+" "+v).join(" · ")}</p>)}{data?.learning?.insights?.map((x,i)=><article className="stat" key={i}><b>{x.insight}</b><p className="muted">Mức tin cậy: {Math.round(x.confidence*100)}%</p></article>)}
       <p className="muted">Nếu Meta từ chối quyền đọc tương tác, hãy cấp quyền pages_read_engagement và quyền ANALYZE cho tài khoản/Page. Không có số liệu thì Brain không tự suy diễn hiệu quả.</p>
     </section>
   </main>;
