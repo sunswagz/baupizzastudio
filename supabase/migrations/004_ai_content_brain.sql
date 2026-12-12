@@ -86,8 +86,14 @@ alter table public.content_posts
 create index if not exists media_assets_brand_active_idx on public.media_assets(brand_id, is_active, last_used_at);
 
 -- Keep one current snapshot per post/metric so repeated syncs do not inflate totals.
-delete from public.analytics a using public.analytics b
-where a.post_id = b.post_id and a.metric_name = b.metric_name
-  and a.captured_at < b.captured_at;
+delete from public.analytics
+where ctid in (
+  select ctid from (
+    select ctid, row_number() over (
+      partition by post_id, metric_name order by captured_at desc, ctid desc
+    ) as row_num
+    from public.analytics
+  ) ranked where row_num > 1
+);
 create unique index if not exists analytics_post_metric_unique
   on public.analytics(post_id, metric_name);
