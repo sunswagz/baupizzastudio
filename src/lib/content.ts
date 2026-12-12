@@ -148,7 +148,7 @@ DỮ KIỆN VÀ AN TOÀN THƯƠNG HIỆU:
 - Không tự tạo hoặc sửa link bản đồ. Ứng dụng sẽ tự thêm link Google Maps đã lưu trong hồ sơ thương hiệu sau khi AI viết xong.
 - Không đưa nội dung phân tích ảnh, chiến lược hay giải thích vào caption.
 
-TỰ KIỂM TRA TRƯỚC KHI TRẢ:
+TỰ KIỂM TRA TRƯỚC KHI TRẢ — tự rà soát ngay trong lượt sáng tạo duy nhất. Ứng dụng không gọi AI lần thứ hai để chấm điểm, viết lại hoặc chấm lại:
 - Caption có đúng ảnh không?
 - Có câu nào nghe như văn AI hoặc sáo rỗng không? Nếu có, viết lại.
 - Có chi tiết nào không được ảnh/hồ sơ xác nhận không? Nếu có, bỏ.
