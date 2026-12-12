@@ -32,13 +32,14 @@ export async function POST(req: Request) {
       .from("content_posts")
       .update({ status: "publishing", error_message: null, updated_at: new Date().toISOString() })
       .eq("id", postId)
+      .eq("quality_passed", true)
       .in("status", ["draft", "queued", "failed"])
       .select("id,topic,caption,image_url,status")
       .maybeSingle();
 
     if (lockError) throw new Error(`Không khóa được bài viết: ${lockError.message}`);
     if (!post) {
-      return NextResponse.json({ error: "Bài này không ở trạng thái có thể đăng, hoặc đang được xử lý/đã đăng rồi. Hãy làm mới danh sách." }, { status: 409 });
+      return NextResponse.json({ error: "Bài chưa đạt kiểm định AI hoặc đang được xử lý/đã đăng rồi. Hãy tạo lại hoặc kiểm tra điểm chất lượng trước khi đăng." }, { status: 409 });
     }
     if (!post.image_url) {
       await supabase.from("content_posts").update({ status: "failed", error_message: "Bài chưa có ảnh để đăng.", updated_at: new Date().toISOString() }).eq("id", postId);
