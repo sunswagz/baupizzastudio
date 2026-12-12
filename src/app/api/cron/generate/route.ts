@@ -56,7 +56,9 @@ export async function POST(request: Request) {
     if (existingError) { results.push({slotKey,error:existingError.message}); continue; }
     if (existing) { results.push({slotKey,skipped:"already exists"}); continue; }
 
-    const planItem = planPosts.find((p:any)=>p.day_offset===dayOffset && p.slot===slot) || planPosts.find((p:any)=>p.slot===slot);
+    const targetWeekday = localDateParts(scheduled).weekday;
+    const targetDayOffset = ({Mon:0,Tue:1,Wed:2,Thu:3,Fri:4,Sat:5,Sun:6} as Record<string,number>)[targetWeekday] ?? dayOffset;
+    const planItem = planPosts.find((p:any)=>p.day_offset===targetDayOffset && p.slot===slot) || planPosts.find((p:any)=>p.slot===slot);
     const strategyBrief = planItem ? JSON.stringify(planItem) : "Không có mục kế hoạch khớp; chọn góc nội dung mới, không lặp.";
     try {
       const selected = await selectAndUseLibraryImage(brand.id);
