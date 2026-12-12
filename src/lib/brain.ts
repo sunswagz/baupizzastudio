@@ -46,6 +46,9 @@ export async function evaluatePost(input: {
   topic: string; caption: string; imageUrl?: string | null;
   brandFacts: Record<string, unknown>; recentCaptions: string[];
 }): Promise<QualityReview> {
+  const { data: brand } = await supabase.from("brand_profiles").select("id")
+    .eq("slug", "bau-pizza-quynh-luu").maybeSingle();
+  const { data: dna } = brand ? await supabase.from("brand_dna").select("*").eq("brand_id", brand.id).maybeSingle() : { data: null };
   const userContent: OpenAI.Responses.ResponseInputContent[] = [{
     type: "input_text",
     text: [
@@ -54,7 +57,7 @@ export async function evaluatePost(input: {
       "Factual safety là tiêu chí chặn: nếu tự bịa giá/khuyến mãi/nguyên liệu/địa chỉ/giờ mở cửa/đánh giá thì phải ghi issue và passed=false.",
       "Không chấm điểm cao chỉ vì câu chữ bóng bẩy. Caption cần nghe như người địa phương viết, không như mẫu AI.",
       "Đạt chuẩn khi total_score >= 82 và factual_safety >= 95, không có lỗi dữ kiện nghiêm trọng.",
-      "Hồ sơ thương hiệu đã xác minh: " + JSON.stringify(input.brandFacts),
+      "Hồ sơ dữ kiện đã xác minh: " + JSON.stringify(input.brandFacts),\n      "Brand DNA và giọng nói cần tuân thủ: " + JSON.stringify(dna || {}),
       "Các caption gần đây để phát hiện lặp: " + JSON.stringify(input.recentCaptions.slice(0, 12)),
       "Tiêu đề: " + input.topic,
       "Caption cần đánh giá:\n" + input.caption,
