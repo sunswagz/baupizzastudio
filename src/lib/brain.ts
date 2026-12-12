@@ -3,7 +3,6 @@ import { env } from "./env";
 import { supabase } from "./supabase";
 
 const ai = new OpenAI({ apiKey: env.OPENAI_API_KEY });
-const slug = "bau-pizza-quynh-luu";
 
 export type QualityReview = {
   total_score: number;
