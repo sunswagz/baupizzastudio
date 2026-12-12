@@ -1,0 +1,82 @@
+{
+  "name": "auto-content-studio-bau-pizza",
+  "version": "0.2.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "desktop:dev": "electron .",
+    "desktop:pack": "npm run build && electron-builder --dir",
+    "desktop:dist": "npm run typecheck && npm run build && electron-builder --win nsis"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "next": "^15.2.0",
+    "openai": "^4.85.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zod": "^3.24.2",
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "@types/react": "^19.0.8",
+    "@types/react-dom": "^19.0.3",
+    "typescript": "^5.7.3",
+    "electron": "^35.1.5",
+    "electron-builder": "^26.0.12"
+  },
+  "main": "electron/main.cjs",
+  "build": {
+    "appId": "vn.baupizza.autocontentstudio",
+    "productName": "Bau Pizza Auto Content Studio",
+    "asar": false,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      ".next/**/*",
+      "!**/.next/cache/**",
+      "public/**/*",
+      "node_modules/**/*",
+      "package.json",
+      "next.config.mjs",
+      "scripts/**/*",
+      "electron/**/*",
+      "build-resources/tray.png",
+      "!**/.env*",
+      "!**/*.log"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build-resources/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Bau Pizza Auto Content Studio",
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "sunswagz",
+        "repo": "baupizzastudio",
+        "releaseType": "release"
+      }
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+name: Build and publish Windows Desktop
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      # Build-only placeholders satisfy the Zod env schema. Real runtime secrets stay in the user's AppData config.
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      SUPABASE_SERVICE_ROLE_KEY: ci-build-placeholder
+      OPENAI_API_KEY: ci-build-placeholder
+      OPENAI_MODEL: gpt-6.2-sol
+      META_GRAPH_VERSION: v27.0
+      META_PAGE_ID: ci-build-page
+      META_PAGE_ACCESS_TOKEN: ci-build-placeholder
+      CRON_SECRET: ci-build-only-secret-minimum-24-characters
+      AUTO_PUBLISH: "false"
+      BRAND_FACTS: "{}"
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build and publish Windows installer
+        run: npm run desktop:dist -- --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_IDENTITY_AUTO_DISCOVERY: false

@@ -1,0 +1,59 @@
+const BASE_URL = process.env.LOCAL_APP_URL || 'http://localhost:3000';
+const SECRET = process.env.CRON_SECRET;
+const TZ = 'Asia/Ho_Chi_Minh';
+
+if (!SECRET || SECRET.length < 24) {
+  console.error('[Scheduler] CRON_SECRET missing or shorter than 24 characters. Check .env.local.');
+  process.exit(1);
+}
+
+function vietnamParts() {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+  }).formatToParts(new Date());
+  const get = (key) => parts.find((p) => p.type === key)?.value || '';
+  return { date: `${get('year')}-${get('month')}-${get('day')}`, hour: Number(get('hour')), minute: Number(get('minute')) };
+}
+
+async function callApi(path) {
+  try {
+    const response = await fetch(`${BASE_URL}${path}`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${SECRET}` },
+      cache: 'no-store'
+    });
+    const body = await response.text();
+    console.log(`[${new Date().toISOString()}] ${path} -> ${response.status} ${body.slice(0, 1200)}`);
+  } catch (error) {
+    console.log(`[Scheduler] Chưa kết nối được app (${error.message}). Sẽ thử lại.`);
+  }
+}
+
+let lastGenerateKey = '';
+let lastPublishMinute = '';
+
+console.log(`[Scheduler] Đang chạy. Múi giờ ${TZ}; tạo bài 10:30 và 17:00; kiểm tra đăng mỗi phút.`);
+console.log('[Scheduler] Giữ cửa sổ này và cửa sổ Next.js luôn mở để lịch chạy.');
+
+async function tick() {
+  const now = vietnamParts();
+  const minuteKey = `${now.date}-${String(now.hour).padStart(2, '0')}:${String(now.minute).padStart(2, '0')}`;
+
+  // One generation pass on startup, then at each configured posting slot.
+  const startupKey = `${now.date}-startup`;
+  const dueSlot = (now.hour === 10 && now.minute >= 30 && now.minute <= 34) ||
+                  (now.hour === 17 && now.minute >= 0 && now.minute <= 4);
+  if (!lastGenerateKey || (dueSlot && lastGenerateKey !== minuteKey)) {
+    await callApi('/api/cron/generate');
+    lastGenerateKey = dueSlot ? minuteKey : startupKey;
+  }
+
+  if (lastPublishMinute !== minuteKey) {
+    await callApi('/api/cron/publish');
+    lastPublishMinute = minuteKey;
+  }
+}
+
+await tick();
+setInterval(() => { void tick(); }, 15000);
