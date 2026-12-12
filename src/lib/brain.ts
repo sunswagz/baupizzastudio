@@ -136,12 +136,16 @@ export async function createWeeklyPlan(brandId: string, weekStart: string) {
 
 /** Learning is strictly evidence-based: no insight is generated until real analytics exist. */
 export async function buildLearningSummary(brandId: string) {
+  const { data: published, error: postError } = await supabase.from("content_posts")
+    .select("id").eq("brand_id", brandId).eq("status", "published");
+  if (postError) throw new Error("Không đọc được bài đã đăng: " + postError.message);
+  const postIds = (published || []).map((p: {id:string}) => p.id);
+  if (postIds.length < 5) return { enough_data: false, message: `Mới có ${postIds.length}/5 bài đã đăng. Cần thêm dữ liệu trước khi kết luận.` };
   const { data: rows, error } = await supabase.from("analytics")
     .select("post_id,metric_name,metric_value,captured_at,content_posts(topic,content_pillar,creative_angle,scheduled_at)")
-    .in("post_id", (await supabase.from("content_posts").select("id").eq("brand_id", brandId).eq("status", "published")).data?.map((p: {id:string}) => p.id) || [])
-    .order("captured_at", { ascending: false }).limit(1000);
+    .in("post_id", postIds).order("captured_at", { ascending: false }).limit(1000);
   if (error) throw new Error("Không đọc được dữ liệu hiệu quả: " + error.message);
-  if (!rows?.length) return { enough_data: false, message: "Chưa có số liệu Meta Insights thực tế. Learning Brain chưa đưa ra kết luận." };
+  if (!rows?.length) return { enough_data: false, message: "Chưa có số liệu tương tác thực tế từ Meta. Learning Brain chưa đưa ra kết luận." };
   const grouped = new Map<string, Record<string, number>>();
   for (const row of rows as any[]) {
     const post = Array.isArray(row.content_posts) ? row.content_posts[0] : row.content_posts;
@@ -150,7 +154,39 @@ export async function buildLearningSummary(brandId: string) {
     group[row.metric_name] = (group[row.metric_name] || 0) + Number(row.metric_value || 0);
     grouped.set(key, group);
   }
-  return { enough_data: true, observations: Array.from(grouped.entries()).map(([segment, metrics]) => ({ segment, metrics })), note: "Đây là tổng hợp số liệu lưu trong analytics, chưa phải quan hệ nhân quả." };
+  const evidence = Array.from(grouped.entries()).map(([segment, metrics]) => ({ segment, metrics }));
+  const { data: saved } = await supabase.from("content_learning_insights").select("id,insight,evidence,confidence")
+    .eq("brand_id",brandId).order("created_at",{ascending:false}).limit(5);
+  const recentInsight = saved?.[0];
+  const newestMetric = rows[0]?.captured_at ? new Date(rows[0].captured_at).getTime() : 0;
+  const newestInsight = recentInsight?.evidence && (recentInsight.evidence as any).latest_metric_at
+    ? new Date((recentInsight.evidence as any).latest_metric_at).getTime() : 0;
+  if (!recentInsight || newestMetric > newestInsight) {
+    const schema = { type:"object",additionalProperties:false,properties:{
+      insights:{type:"array",minItems:1,maxItems:4,items:{type:"object",additionalProperties:false,
+        properties:{insight_type:{type:"string"},insight:{type:"string"},confidence:{type:"number"},supporting_segments:{type:"array",items:{type:"string"}}},
+        required:["insight_type","insight","confidence","supporting_segments"]}}
+    },required:["insights"]} as const;
+    const response = await ai.responses.create({
+      model:env.OPENAI_MODEL,
+      input:[
+        {role:"system",content:[{type:"input_text",text:"Bạn là nhà phân tích marketing. Chỉ kết luận điều được số liệu hỗ trợ. Không suy ra nguyên nhân hoặc khẳng định nội dung hiệu quả nếu mẫu quá nhỏ. Nếu dữ liệu yếu, hãy nói rõ giới hạn. Đưa ra insight hành động nhỏ, có thể kiểm chứng."}]},
+        {role:"user",content:[{type:"input_text",text:JSON.stringify({published_post_count:postIds.length,actual_aggregated_metrics:evidence,task:"Phân tích hiệu quả theo trụ cột/góc nội dung. Không bịa số liệu."})}]}
+      ],
+      text:{format:{type:"json_schema",name:"evidence_based_learning",strict:true,schema}}
+    });
+    const parsed=JSON.parse(response.output_text||"{}");
+    for(const item of parsed.insights||[]){
+      await supabase.from("content_learning_insights").insert({
+        brand_id:brandId,period_start:new Date(Date.now()-30*86400000).toISOString().slice(0,10),
+        period_end:new Date().toISOString().slice(0,10),insight_type:item.insight_type,
+        insight:item.insight,evidence:{segments:item.supporting_segments,metrics:evidence,latest_metric_at:rows[0]?.captured_at},
+        confidence:Math.max(0,Math.min(1,Number(item.confidence)||0))
+      });
+    }
+  }
+  return { enough_data: true, observations: evidence, insights: saved || [],
+    note: "Tổng hợp từ số liệu tương tác thật đã lưu. Đây là tín hiệu quan sát, không khẳng định quan hệ nhân quả." };
 }
 
 
