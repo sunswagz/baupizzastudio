@@ -47,6 +47,7 @@ function loadAppConfig() {
     }
     if (!fs.existsSync(configPath)) fs.writeFileSync(configPath, envTemplate(), 'utf8');
   }
+  process.env.BAU_CONFIG_PATH = configPath;
   const values = parseEnvFile(configPath);
   Object.assign(process.env, values);
   return { configPath, values };
