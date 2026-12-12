@@ -22,8 +22,11 @@ export async function POST(req: Request) {
   if (!localOnly(req)) return NextResponse.json({ error: "Chỉ cho phép tạo kế hoạch từ ứng dụng trên máy này." }, { status: 403 });
   try {
     const body = await req.json().catch(() => ({}));
-    const weekStart = typeof body.weekStart === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.weekStart)
+    const requestedDate = typeof body.weekStart === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.weekStart)
       ? body.weekStart : new Date().toISOString().slice(0, 10);
+    const monday = new Date(requestedDate + "T00:00:00.000Z");
+    monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
+    const weekStart = monday.toISOString().slice(0, 10);
     const { data: brand, error } = await supabase.from("brand_profiles").select("id")
       .eq("slug", "bau-pizza-quynh-luu").eq("active", true).single();
     if (error || !brand) return NextResponse.json({ error: "Không tìm thấy hồ sơ thương hiệu." }, { status: 404 });
