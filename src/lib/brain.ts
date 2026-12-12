@@ -152,3 +152,39 @@ export async function buildLearningSummary(brandId: string) {
   }
   return { enough_data: true, observations: Array.from(grouped.entries()).map(([segment, metrics]) => ({ segment, metrics })), note: "Đây là tổng hợp số liệu lưu trong analytics, chưa phải quan hệ nhân quả." };
 }
+
+
+export async function rewriteCaption(input: {
+  topic: string; caption: string; rewriteBrief: string;
+  brandFacts: Record<string, unknown>; recentCaptions: string[];
+}): Promise<string> {
+  const response = await ai.responses.create({
+    model: env.OPENAI_MODEL,
+    input: [
+      { role: "system", content: [{ type: "input_text", text: "Bạn là copywriter F&B Việt Nam. Viết lại caption Facebook tự nhiên, gọn, đúng thương hiệu. Không bịa bất kỳ dữ kiện nào. Chỉ trả caption, không giải thích." }] },
+      { role: "user", content: [{ type: "input_text", text: JSON.stringify(input) }] }
+    ]
+  });
+  const text = response.output_text?.trim();
+  if (!text || text.length < 80 || text.length > 1800) throw new Error("AI không tạo được bản viết lại hợp lệ.");
+  return text;
+}
+
+export async function runQualityGate(input: {
+  postId: string; topic: string; caption: string; imageUrl?: string | null;
+  brandFacts: Record<string, unknown>; recentCaptions: string[];
+}): Promise<{ caption: string; review: QualityReview; rewriteApplied: boolean }> {
+  let caption = input.caption;
+  let review = await evaluatePost({ ...input, caption });
+  let rewriteApplied = false;
+  if (!review.passed) {
+    caption = await rewriteCaption({
+      topic: input.topic, caption, rewriteBrief: review.rewrite_brief,
+      brandFacts: input.brandFacts, recentCaptions: input.recentCaptions
+    });
+    rewriteApplied = true;
+    review = await evaluatePost({ ...input, caption });
+  }
+  await saveEvaluation(input.postId, review, rewriteApplied);
+  return { caption, review, rewriteApplied };
+}
