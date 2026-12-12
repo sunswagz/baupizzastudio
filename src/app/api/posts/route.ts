@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
 import { generatePost, selectAndUseLibraryImage } from "@/lib/content";
-import { runQualityGate } from "@/lib/brain";
+import { validateGeneratedPost } from "@/lib/quality";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -24,26 +24,16 @@ export async function POST() {
     const selected = await selectAndUseLibraryImage(brand.id);
     const generated = await generatePost("Bài đăng thử thủ công", selected.imageUrl);
     const { data: recent } = await supabase.from("content_posts").select("caption")
-      .eq("brand_id", brand.id).order("scheduled_at", { ascending: false }).limit(15);
-    const { data: inserted, error: insertError } = await supabase.from("content_posts").insert({
+      .eq("brand_id", brand.id).order("scheduled_at", { ascending: false }).limit(20);
+    const check = validateGeneratedPost({ topic: generated.topic, caption: generated.caption, recentCaptions: (recent || []).map((p: {caption:string}) => p.caption) });
+    const { data: post, error: insertError } = await supabase.from("content_posts").insert({
       brand_id: brand.id, slot_key: `manual-test-${crypto.randomUUID()}`,
       scheduled_at: new Date().toISOString(), status: "draft", topic: generated.topic,
-      caption: generated.caption, image_prompt: generated.image_prompt,
-      image_url: selected.imageUrl, media_asset_id: selected.assetId
-    }).select("id").single();
-    if (insertError || !inserted) throw new Error("Không lưu được bản nháp: " + (insertError?.message || "insert failed"));
-
-    const gate = await runQualityGate({
-      postId: inserted.id, topic: generated.topic, caption: generated.caption,
-      imageUrl: selected.imageUrl, brandFacts: (brand.brand_facts || {}) as Record<string, unknown>,
-      recentCaptions: (recent || []).map((p: {caption:string}) => p.caption)
-    });
-    const { data: post, error: updateError } = await supabase.from("content_posts").update({
-      caption: gate.caption, quality_score: gate.review.total_score,
-      quality_passed: gate.review.passed, status: "draft", updated_at: new Date().toISOString()
-    }).eq("id", inserted.id).select("id,topic,caption,status,scheduled_at,image_url,quality_score,quality_passed").single();
-    if (updateError) throw new Error("Bài đã tạo nhưng không lưu được kết quả kiểm định: " + updateError.message);
-    return NextResponse.json({ ok: true, post, published: false, review: gate.review, rewriteApplied: gate.rewriteApplied });
+      caption: generated.caption, image_prompt: generated.image_prompt, image_url: selected.imageUrl, media_asset_id: selected.assetId,
+      quality_score: check.score, quality_passed: check.passed, error_message: check.issues.length ? check.issues.join(" ") : null
+    }).select("id,topic,caption,status,scheduled_at,image_url,quality_score,quality_passed,error_message").single();
+    if (insertError || !post) throw new Error("Không lưu được bản nháp: " + (insertError?.message || "insert failed"));
+    return NextResponse.json({ ok: true, post, published: false, qualityCheck: check });
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Lỗi tạo bài bằng AI." }, { status: 500 });
   }
