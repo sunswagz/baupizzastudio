@@ -70,7 +70,13 @@ export async function evaluatePost(input: {
     text: { format: { type: "json_schema", name: "content_quality_review", strict: true, schema: reviewSchema } }
   });
   const parsed = JSON.parse(response.output_text || "{}") as QualityReview;
-  const score = Math.max(0, Math.min(100, Math.round(parsed.total_score || 0)));
+  const weights: Record<keyof QualityReview["criteria"], number> = {
+    brand_fit: 15, image_accuracy: 15, naturalness: 15, hook: 10,
+    usefulness: 10, originality: 10, factual_safety: 20, readability: 5
+  };
+  const weighted = Object.entries(weights).reduce((sum, [key, weight]) =>
+    sum + Math.max(0, Math.min(100, Number(parsed.criteria?.[key as keyof QualityReview["criteria"]] || 0))) * weight, 0) / 100;
+  const score = Math.round(weighted);
   const safe = Math.max(0, Math.min(100, Math.round(parsed.criteria?.factual_safety || 0)));
   return { ...parsed, total_score: score, passed: score >= 82 && safe >= 95 && parsed.passed === true };
 }
@@ -85,9 +91,10 @@ export async function saveEvaluation(postId: string, review: QualityReview, rewr
 }
 
 export async function createWeeklyPlan(brandId: string, weekStart: string) {
-  const [{ data: brand, error: brandError }, { data: pillars, error: pillarError },
+  const [{ data: brand, error: brandError }, { data: dna }, { data: pillars, error: pillarError },
     { data: recent, error: recentError }, { data: insights }] = await Promise.all([
     supabase.from("brand_profiles").select("page_name,brand_facts,posting_times,timezone").eq("id", brandId).single(),
+    supabase.from("brand_dna").select("*").eq("brand_id", brandId).maybeSingle(),
     supabase.from("content_pillars").select("slug,name,description,target_share").eq("brand_id", brandId).eq("active", true),
     supabase.from("content_posts").select("topic,content_pillar,creative_angle,caption,scheduled_at").eq("brand_id", brandId).order("scheduled_at", { ascending: false }).limit(30),
     supabase.from("content_learning_insights").select("insight,evidence,confidence").eq("brand_id", brandId).order("period_end", { ascending: false }).limit(10)
@@ -115,7 +122,7 @@ export async function createWeeklyPlan(brandId: string, weekStart: string) {
     input: [
       { role: "system", content: [{ type: "input_text", text: "Bạn là chiến lược gia nội dung F&B. Lập kế hoạch 7 ngày x 2 bài, phân bổ trụ cột hợp lý, không lặp chủ đề/góc tiếp cận. Không bịa dữ kiện kinh doanh. Chỉ định hướng ý tưởng, không viết caption." }] },
       { role: "user", content: [{ type: "input_text", text: JSON.stringify({
-        brand, pillars, recent_posts: recent, evidence_based_learning: insights || [],
+        brand, brand_dna: dna, pillars, recent_posts: recent, evidence_based_learning: insights || [],
         week_start: weekStart, rules: "14 ý tưởng; mỗi ngày 10:30 và 17:30; ưu tiên ảnh thật sẵn có; nếu thiếu bằng chứng thì chọn ý tưởng không cần tuyên bố thực tế."
       }) }] }
     ],
@@ -123,9 +130,14 @@ export async function createWeeklyPlan(brandId: string, weekStart: string) {
   });
   const plan = JSON.parse(response.output_text || "{}");
   const allowed = new Set((pillars || []).map((p: {slug:string}) => p.slug));
+  const slots = new Set<string>();
   for (const post of plan.posts || []) {
+    const key = `${post.day_offset}-${post.slot}`;
+    if (slots.has(key)) throw new Error("Kế hoạch tuần bị trùng ngày/khung giờ.");
+    slots.add(key);
     if (!allowed.has(post.pillar)) throw new Error("AI tạo kế hoạch chứa trụ cột không tồn tại: " + post.pillar);
   }
+  if (slots.size !== 14) throw new Error("Kế hoạch tuần chưa đủ 14 khung giờ duy nhất.");
   const { data, error } = await supabase.from("weekly_content_plans").upsert({
     brand_id: brandId, week_start: weekStart, plan_json: plan.posts,
     rationale: plan.rationale || "", status: "active"
