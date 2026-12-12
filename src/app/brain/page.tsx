@@ -5,7 +5,7 @@ type Overview = {
   brand?: { page_name: string };
   dna?: { positioning: string; voice_rules: Record<string,unknown>; prohibited_claims: string[] };
   pillars?: Array<{slug:string;name:string;description:string;target_share:number}>;
-  evaluations?: Array<{total_score:number;passed:boolean;rewrite_applied:boolean;created_at:string}>;
+  checks?: Array<{id:string;topic:string;quality_score:number;quality_passed:boolean;updated_at:string}>;
   plans?: Array<{id:string;week_start:string;rationale:string;status:string}>;
   learning?: {enough_data:boolean;message?:string;observations?:Array<{segment:string;metrics:Record<string,number>}>;insights?:Array<{insight:string;confidence:number}>};
 };
@@ -41,14 +41,14 @@ export default function BrainPage() {
     catch(e){setMessage(e instanceof Error?e.message:"Lỗi lưu Brand DNA.");}
     finally{setBusy(false);}
   }
-  const scores=data?.evaluations||[];
-  const avg=scores.length?Math.round(scores.reduce((s,x)=>s+x.total_score,0)/scores.length):null;
+  const checks=data?.checks||[];
+  const passedChecks=checks.filter(x=>x.quality_passed).length;
   return <main className="main" style={{maxWidth:1200,margin:"0 auto",padding:32}}>
-    <div className="topline"><div><div className="eyebrow">BẦU PIZZA · INTELLIGENCE LAYER</div><h1>AI Content Brain</h1><div className="sub">Bộ não chiến lược nội dung: hiểu thương hiệu, lập kế hoạch, tự kiểm định và học từ số liệu thật.</div></div><a className="btn secondary" href="/">← Quay lại Studio</a></div>
+    <div className="topline"><div><div className="eyebrow">BẦU PIZZA · INTELLIGENCE LAYER</div><h1>AI Content Brain</h1><div className="sub">Bộ não chiến lược nội dung: hiểu thương hiệu, lập kế hoạch một lượt và học từ số liệu thật.</div></div><a className="btn secondary" href="/">← Quay lại Studio</a></div>
     {message&&<div className="message">{message}</div>}
     <section className="stats">
-      <div className="stat"><div className="stat-label">Điểm chất lượng TB · 20 bài gần nhất</div><div className="stat-value">{avg===null?"—":avg+"/100"}</div></div>
-      <div className="stat"><div className="stat-label">Bài đã đánh giá</div><div className="stat-value">{scores.length}</div></div>
+      <div className="stat"><div className="stat-label">Bài qua kiểm tra kỹ thuật</div><div className="stat-value">{passedChecks}/{checks.length}</div></div>
+      <div className="stat"><div className="stat-label">Bài đã kiểm tra</div><div className="stat-value">{checks.length}</div></div>
       <div className="stat"><div className="stat-label">Trụ cột nội dung</div><div className="stat-value">{data?.pillars?.length??"—"}</div></div>
       <div className="stat"><div className="stat-label">Kế hoạch tuần</div><div className="stat-value">{data?.plans?.length??"—"}</div></div>
     </section>
@@ -77,9 +77,9 @@ export default function BrainPage() {
       {data?.plans?.[0]&&<p className="muted">Kế hoạch gần nhất: tuần bắt đầu {data.plans[0].week_start}. {data.plans[0].rationale}</p>}
     </section>
     <section className="panel">
-      <h2>Giai đoạn 2 · Self-Critic</h2>
-      <p className="muted">Mỗi bài được chấm 8 tiêu chí. Nếu dưới 82/100 hoặc an toàn dữ kiện dưới 95, AI viết lại một lần và đánh giá lại. Bài không đạt sẽ ở trạng thái nháp, không vào lịch đăng tự động.</p>
-      <div className="postlist">{scores.slice(0,8).map((x,i)=><article className="post" key={i}><div className="postbody"><b>{x.total_score}/100 · {x.passed?"Đạt chuẩn":"Chưa đạt"}</b><div className="muted">{new Date(x.created_at).toLocaleString("vi-VN")} · {x.rewrite_applied?"Đã tự viết lại":"Không cần viết lại"}</div></div></article>)}</div>
+      <h2>Giai đoạn 2 · Quality Gate (không gọi AI)</h2>
+      <p className="muted">AI sáng tạo nội dung trong một lượt. Ứng dụng chỉ dùng code để kiểm tra độ dài, định dạng, dữ liệu mẫu, hashtag và mức độ trùng lặp. Không có lượt AI chấm điểm, viết lại hoặc chấm lại.</p>
+      <div className="postlist">{checks.slice(0,8).map((x)=><article className="post" key={x.id}><div className="postbody"><b>{x.quality_passed?"Hợp lệ":"Cần xem lại"} · {x.topic}</b><div className="muted">{new Date(x.updated_at).toLocaleString("vi-VN")}</div></div></article>)}</div>
     </section>
     <section className="panel">
       <h2>Giai đoạn 3 · Learning Brain</h2>
