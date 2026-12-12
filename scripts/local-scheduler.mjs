@@ -32,15 +32,15 @@ async function callApi(path) {
 
 let lastGenerateKey = '';
 let lastPublishMinute = '';
+let lastLearningSyncKey = '';
 
-console.log(`[Scheduler] Đang chạy. Múi giờ ${TZ}; tạo bài 10:30 và 17:30; kiểm tra đăng mỗi phút.`);
-console.log('[Scheduler] Giữ cửa sổ này và cửa sổ Next.js luôn mở để lịch chạy.');
+console.log(`[Scheduler] Đang chạy. Múi giờ ${TZ}; tạo bài 10:30 và 17:30; kiểm tra đăng mỗi phút; đồng bộ Learning Brain mỗi ngày lúc 06:15.`);
+console.log('[Scheduler] Giữ ứng dụng Desktop luôn mở để lịch chạy.');
 
 async function tick() {
   const now = vietnamParts();
   const minuteKey = `${now.date}-${String(now.hour).padStart(2, '0')}:${String(now.minute).padStart(2, '0')}`;
 
-  // One generation pass on startup, then at each configured posting slot.
   const startupKey = `${now.date}-startup`;
   const dueSlot = (now.hour === 10 && now.minute >= 30 && now.minute <= 34) ||
                   (now.hour === 17 && now.minute >= 30 && now.minute <= 34);
@@ -52,6 +52,12 @@ async function tick() {
   if (lastPublishMinute !== minuteKey) {
     await callApi('/api/cron/publish');
     lastPublishMinute = minuteKey;
+  }
+
+  const learningDue = now.hour === 6 && now.minute >= 15 && now.minute <= 19;
+  if (learningDue && lastLearningSyncKey !== now.date) {
+    await callApi('/api/brain/sync-performance');
+    lastLearningSyncKey = now.date;
   }
 }
 

@@ -1,6 +1,6 @@
 {
   "name": "auto-content-studio-bau-pizza",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -50,14 +50,7 @@
       "!**/*.log"
     ],
     "win": {
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
       "icon": "build-resources/icon.ico"
     },
     "nsis": {
@@ -70,14 +63,12 @@
       "shortcutName": "Bau Pizza Auto Content Studio",
       "deleteAppDataOnUninstall": false
     },
-    "publish": [
-      {
-        "provider": "github",
-        "owner": "sunswagz",
-        "repo": "baupizzastudio",
-        "releaseType": "release"
-      }
-    ]
+    "publish": [{
+      "provider": "github",
+      "owner": "sunswagz",
+      "repo": "baupizzastudio",
+      "releaseType": "release"
+    }]
   },
   "description": "Bau Pizza Auto Content Studio with AI Content Brain and automatic desktop updates"
 }

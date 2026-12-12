@@ -70,7 +70,7 @@ export default function BrainPage() {
         {(data?.pillars||[]).map(p=><article className="stat" key={p.slug}><b>{p.name}</b><p className="muted">{p.description}</p><strong>{Math.round(p.target_share*100)}% mục tiêu</strong></article>)}
       </div>
       <div className="actions" style={{marginTop:16}}>
-        <button className="btn" disabled={busy} onClick={()=>run("/api/brain/weekly-plan",{weekStart:new Date().toISOString().slice(0,10)})}>{busy?"Đang xử lý...":"Tạo kế hoạch nội dung 7 ngày"}</button>
+        <button className="btn" disabled={busy} onClick={()=>run("/api/brain/weekly-plan",{weekStart:new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Ho_Chi_Minh",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())})}>{busy?"Đang xử lý...":"Tạo kế hoạch nội dung 7 ngày"}</button>
         <button className="btn secondary" disabled={busy} onClick={()=>load()}>Làm mới dữ liệu</button>
       </div>
       {plan?.plan_json&&<div className="postlist">{plan.plan_json.map((p:any,i:number)=><article className="post" key={i}><div className="postbody"><b>{p.day_offset+1}. {p.slot} · {p.topic}</b><p>{p.objective}</p><small>{p.pillar} · {p.angle}</small></div></article>)}</div>}
