@@ -156,13 +156,17 @@ export async function buildLearningSummary(brandId: string) {
 
 export async function rewriteCaption(input: {
   topic: string; caption: string; rewriteBrief: string;
-  brandFacts: Record<string, unknown>; recentCaptions: string[];
+  brandFacts: Record<string, unknown>; recentCaptions: string[]; imageUrl?: string | null;
 }): Promise<string> {
+  const userContent: OpenAI.Responses.ResponseInputContent[] = [{
+    type: "input_text", text: JSON.stringify({ ...input, imageUrl: undefined })
+  }];
+  if (input.imageUrl) userContent.push({ type: "input_image", image_url: input.imageUrl, detail: "high" });
   const response = await ai.responses.create({
     model: env.OPENAI_MODEL,
     input: [
-      { role: "system", content: [{ type: "input_text", text: "Bạn là copywriter F&B Việt Nam. Viết lại caption Facebook tự nhiên, gọn, đúng thương hiệu. Không bịa bất kỳ dữ kiện nào. Chỉ trả caption, không giải thích." }] },
-      { role: "user", content: [{ type: "input_text", text: JSON.stringify(input) }] }
+      { role: "system", content: [{ type: "input_text", text: "Bạn là copywriter F&B Việt Nam. Viết lại caption Facebook tự nhiên, gọn, đúng thương hiệu. Hãy đối chiếu ảnh gốc nếu có. Không bịa bất kỳ dữ kiện nào. Chỉ trả caption, không giải thích." }] },
+      { role: "user", content: userContent }
     ]
   });
   const text = response.output_text?.trim();
@@ -180,7 +184,7 @@ export async function runQualityGate(input: {
   if (!review.passed) {
     caption = await rewriteCaption({
       topic: input.topic, caption, rewriteBrief: review.rewrite_brief,
-      brandFacts: input.brandFacts, recentCaptions: input.recentCaptions
+      brandFacts: input.brandFacts, recentCaptions: input.recentCaptions, imageUrl: input.imageUrl
     });
     rewriteApplied = true;
     review = await evaluatePost({ ...input, caption });
