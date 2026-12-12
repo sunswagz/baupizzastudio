@@ -2,8 +2,9 @@ name: Build and publish Windows Desktop
 
 on:
   push:
-    tags:
-      - "v*"
+    branches: [main]
+    paths:
+      - "package.json"
 
 permissions:
   contents: write
