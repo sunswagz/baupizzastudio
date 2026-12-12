@@ -66,3 +66,21 @@ select id, 'Quán pizza địa phương tại Quỳnh Lưu; truyền thông gầ
  '{"language":"vi","tone":"gần gũi, tự nhiên, có duyên, không khoa trương","caption_length":"45-90 từ trước thông tin bổ sung","emoji":"vừa phải","cta":"nhẹ nhàng, đúng thông tin đã xác minh"}'::jsonb,
  '["Không tự tạo giá hoặc khuyến mãi","Không bịa nguyên liệu, đánh giá khách hàng, số lượng đơn","Không tự nhận ngon nhất, số 1, rẻ nhất hoặc chứng nhận chưa có"]'::jsonb
 from public.brand_profiles where slug = 'bau-pizza-quynh-luu' on conflict (brand_id) do nothing;
+
+
+-- Ensure the media library exists even on installations where the earlier empty migration ran.
+create table if not exists public.media_assets (
+  id uuid primary key default gen_random_uuid(),
+  brand_id uuid not null references public.brand_profiles(id) on delete cascade,
+  storage_path text not null unique,
+  category text not null default 'other',
+  description text,
+  asset_type text not null default 'original',
+  is_active boolean not null default true,
+  use_count integer not null default 0,
+  last_used_at timestamptz,
+  created_at timestamptz not null default now()
+);
+alter table public.content_posts
+  add column if not exists media_asset_id uuid references public.media_assets(id) on delete set null;
+create index if not exists media_assets_brand_active_idx on public.media_assets(brand_id, is_active, last_used_at);
