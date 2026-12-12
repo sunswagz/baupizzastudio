@@ -57,12 +57,13 @@ function addDirectionsLink(caption: string, mapsUrl?: string): string {
 
 export async function generatePost(
   slotLabel: string,
-  imageUrl?: string
+  imageUrl?: string,
+  strategyBrief?: string
 ): Promise<GeneratedPost> {
   // Always load the latest saved brand memory; never rely only on hard-coded defaults.
   const { data: brand, error: brandError } = await supabase
     .from("brand_profiles")
-    .select("page_name,brand_facts")
+    .select("id,page_name,brand_facts")
     .eq("slug", "bau-pizza-quynh-luu")
     .single();
 
@@ -70,6 +71,7 @@ export async function generatePost(
     throw new Error(`Không đọc được trí nhớ thương hiệu: ${brandError.message}`);
   }
 
+  const { data: brandDna } = await supabase.from("brand_dna").select("*").eq("brand_id", brand.id).maybeSingle();
   const savedFacts = (brand?.brand_facts || {}) as Record<string, unknown>;
   const facts = cleanFacts({
     ...brandFacts,
@@ -161,8 +163,14 @@ Trả về đúng JSON theo schema. "topic" là tiêu đề nội bộ ngắn, k
 THƯƠNG HIỆU:
 ${JSON.stringify(facts, null, 2)}
 
+BRAND DNA:
+${JSON.stringify(brandDna || {}, null, 2)}
+
 KHUNG / NGỮ CẢNH ĐĂNG:
 ${slotLabel}
+
+ĐỊNH HƯỚNG CHIẾN LƯỢC TUẦN (nếu có):
+${strategyBrief || "Tự chọn trụ cột phù hợp dựa trên ảnh và hồ sơ thương hiệu."}
 
 CÁC BÀI GẦN ĐÂY — CHỈ DÙNG ĐỂ TRÁNH LẶP:
 ${JSON.stringify(recent, null, 2)}
