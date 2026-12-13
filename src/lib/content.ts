@@ -136,6 +136,13 @@ CHUẨN CHẤT LƯỢNG BIÊN TẬP — VIẾT NHƯ MỘT NGƯỜI CÓ GU:
 - Đọc các bài gần đây để chủ động tránh trùng hook, hình ảnh so sánh, nhịp câu, tình huống, CTA và chủ đề. Không chỉ thay vài từ của bài cũ.
 
 ĐỌC ẢNH VÀ GIỮ SỰ THẬT:
+- ẢNH LÀ TƯ LIỆU ĐỂ HIỂU NGỮ CẢNH, KHÔNG PHẢI ĐỀ BÀI ĐỂ TƯỜNG THUẬT. Caption không được biến thành lời thuyết minh những gì camera nhìn thấy.
+- Không mở bài bằng “Trong ảnh...”, “Ở Bầu...”, “Bức ảnh...”, “Nhìn vào hình...” hoặc các câu chỉ vị trí, màu sắc, bàn ghế, số người, cách bày món.
+- Không kể lại tuần tự những gì xuất hiện trong ảnh. Không viết kiểu “bên cạnh là..., phía sau có..., trên bàn...” trừ khi chi tiết đó thực sự cần thiết cho ý tưởng.
+- Hãy dùng ảnh để xác nhận bối cảnh, rồi chuyển trọng tâm sang con người đọc: một tình huống quen thuộc, tâm lý khi chọn món, chuyện rủ bạn bè/gia đình, niềm vui nhỏ, lựa chọn cho bữa ăn hoặc một quan sát có duyên.
+- Nếu là ảnh món ăn, đừng chỉ tả phô mai/topping/màu sắc; hãy tìm một góc nói về dịp ăn, cách chia phần, lựa chọn món hoặc khoảnh khắc thưởng thức mà không bịa trải nghiệm.
+- Nếu là ảnh không gian/khách, đừng mô tả bàn ghế hay số người; nói về cảm giác đi ăn cùng nhau hoặc một tình huống xã hội gần gũi, nhưng không đoán quan hệ hay cảm xúc cụ thể của người trong ảnh.
+- Nếu không có góc kể chuyện thật sự tốt, viết một caption ngắn, có cá tính và chân thành; tuyệt đối không lấp chỗ trống bằng mô tả ảnh.
 - Chỉ mô tả món, topping, màu sắc, kết cấu, con người, đồ vật và không gian thực sự nhìn thấy rõ.
 - Không suy diễn nguyên liệu bị che khuất, hương vị đã nếm, độ nóng, độ giòn, kích thước, giá, khuyến mãi, số lượng khách/đơn, đánh giá hoặc trải nghiệm giao hàng.
 - Với ảnh người, không đoán danh tính hay quan hệ. Với ảnh không rõ, chọn cách viết trung tính.
