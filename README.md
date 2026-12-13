@@ -7,7 +7,7 @@ Desktop-first content operations for Bầu Pizza Quỳnh Lưu, built with Next.j
 The application includes three connected intelligence layers:
 
 1. **Content Intelligence** — brand DNA, verified business facts, five editorial pillars, recent-post memory and a 14-slot weekly plan (10:30 and 17:30, Asia/Ho_Chi_Minh).
-2. **Self-Critic** — evaluates each generated caption across eight weighted criteria. It may rewrite once, then re-evaluates. A post is eligible for automatic or manual publishing only if it passes the quality gate (weighted score >= 82/100 and factual-safety score >= 95/100).
+2. **One-pass writing + deterministic quality gate** — the model receives brand DNA, verified facts, the selected real image, the weekly strategy and recent posts, then writes a complete caption in one OpenAI call. The application uses code-only checks for length, format, placeholder text, hashtags and similarity; it does not make a second AI call to critique or rewrite.
 3. **Learning Brain** — syncs real Facebook reactions, comments and shares for published posts. It does not invent performance data and does not make claims until at least five posts and real engagement snapshots exist. Evidence-based insights feed into the next weekly plan.
 
 The AI uses the model configured in `OPENAI_MODEL`; the default is `gpt-6.2-sol`. The model name must be available to the API key on the account.
