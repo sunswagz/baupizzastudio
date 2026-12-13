@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 function isLocalRequest(request: Request) {
   const host = request.headers.get("host") || "";
   const origin = request.headers.get("origin");
-  if (!/^(localhost|127\.0\.1)(:\d+)?$/i.test(host)) return false;
+  if (!/^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(host)) return false;
   if (!origin) return true;
   try {
     const parsed = new URL(origin);
