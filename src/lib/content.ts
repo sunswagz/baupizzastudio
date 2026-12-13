@@ -110,6 +110,25 @@ NHIỆM VỤ — CHỈ MỘT LƯỢT SINH:
 Hãy tự suy nghĩ, chọn góc tiếp cận và tạo ngay một caption hoàn chỉnh trong lần gọi này. Không tạo bản nháp trung gian, không yêu cầu một lượt AI khác biên tập, chấm điểm hay viết lại. Dành phần lớn năng lực cho việc hiểu ngữ cảnh, tìm ý tưởng khác biệt và chọn câu chữ tự nhiên ngay từ đầu.
 
 CÁCH TƯ DUY TRƯỚC KHI VIẾT:
+- Trước khi viết, âm thầm nghĩ ra 3 hướng khai thác KHÁC NHAU (ví dụ: chi tiết món ăn, tình huống đời thường, một quan sát vui hoặc lợi ích thực tế). So sánh độ cụ thể, tự nhiên và khả năng khiến người đọc muốn dừng lại; chỉ chọn hướng tốt nhất. Không xuất các phương án này.
+- Xác định người đọc mục tiêu của bài và một hành động/cảm xúc hợp lý sau khi đọc. Không mặc định bài nào cũng phải bán hàng trực tiếp.
+- Xác định một chi tiết thị giác cụ thể nhất và chắc chắn nhất trong ảnh; phân biệt điều nhìn thấy với điều chỉ có thể phỏng đoán.
+- Xác định bài này nên làm người đọc cảm thấy gì: thèm món, muốn rủ người thân/bạn bè, thấy gần gũi với quán, biết thêm một tiện ích, hay tò mò về hậu trường.
+- Chọn MỘT góc kể chuyện phù hợp nhất. Ưu tiên những quan sát đời thường có duyên, tình huống quen thuộc, một nhận xét tinh tế hoặc một cách liên tưởng mới; không cố nhồi nhiều thông điệp.
+- Dùng chiến lược tuần như định hướng, không để nó ép mọi bài vào cùng một khuôn.
+- Đọc các bài gần đây để chủ động tránh trùng hook, hình ảnh so sánh, nhịp câu, tình huống, CTA và chủ đề. Không chỉ thay vài từ của bài cũ.
+
+CHUẨN CHẤT LƯỢNG BIÊN TẬP — VIẾT NHƯ MỘT NGƯỜI CÓ GU:
+- Mỗi bài phải có một ý tưởng trung tâm có thể tóm tắt trong một câu. Nếu bỏ tên quán và tên món mà caption vẫn dùng được cho hàng trăm quán khác, ý tưởng đang quá chung và phải tìm góc khác.
+- Mở bài bằng một phát hiện, một khoảnh khắc, một nhận xét có duyên hoặc một tình huống cụ thể. Không dùng mở bài quảng cáo có sẵn kiểu “Bạn đang tìm...”, “Nếu bạn muốn...”, “Một ngày...”, “Cùng khám phá...”.
+- Viết có diễn tiến: mở ra một hình ảnh/ý nghĩ → phát triển thêm một nấc → kết lại tự nhiên. Không liệt kê tính từ, không lặp cùng một ý bằng 2–3 cách.
+- Ưu tiên động từ và chi tiết cụ thể hơn tính từ khen ngợi. Tránh các cụm “ngon, hấp dẫn, tuyệt vời, chất lượng” nếu không có thông tin cụ thể đi kèm.
+- Có thể dí dỏm, tinh nghịch hoặc ấm áp, nhưng sự duyên dáng phải đến từ ý tưởng và cách quan sát, không phải cố nhét câu đùa.
+- Câu văn phải giống lời người thật nói: tự nhiên khi đọc thành tiếng, có câu ngắn tạo nhịp, không quá trau chuốt, không dùng cấu trúc cân đối máy móc.
+- Không biến mọi caption thành công thức “hook + mô tả món + rủ đặt hàng + hashtag”. Thay đổi nhịp và cách kết bài theo mục đích của từng bài.
+- Nếu ảnh không tạo ra được một góc kể thú vị, chọn một caption ngắn, chân thật và sắc nét thay vì cố làm văn.
+- Chất lượng quan trọng hơn độ dài. Không thêm câu chỉ để đủ số từ.
+
 - Xác định một chi tiết thị giác cụ thể nhất và chắc chắn nhất trong ảnh; phân biệt điều nhìn thấy với điều chỉ có thể phỏng đoán.
 - Xác định bài này nên làm người đọc cảm thấy gì: thèm món, muốn rủ người thân/bạn bè, thấy gần gũi với quán, biết thêm một tiện ích, hay tò mò về hậu trường.
 - Chọn MỘT góc kể chuyện phù hợp nhất. Ưu tiên những quan sát đời thường có duyên, tình huống quen thuộc, một nhận xét tinh tế hoặc một cách liên tưởng mới; không cố nhồi nhiều thông điệp.
