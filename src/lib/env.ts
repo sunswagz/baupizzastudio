@@ -24,7 +24,15 @@ let cachedEnv: AppEnv | undefined;
 
 export function getEnv(): AppEnv {
   if (!cachedEnv) {
-    const parsed = schema.safeParse(process.env);
+    // Defaults only apply to non-secret switches. Never synthesize credentials.
+    const runtimeInput = {
+      ...process.env,
+      AUTO_PUBLISH: process.env.AUTO_PUBLISH || "false",
+      OPENAI_MODEL: process.env.OPENAI_MODEL || "gpt-4.1-mini",
+      META_GRAPH_VERSION: process.env.META_GRAPH_VERSION || "v27.0",
+      BRAND_FACTS: process.env.BRAND_FACTS || "{}",
+    };
+    const parsed = schema.safeParse(runtimeInput);
     if (!parsed.success) {
       const details = parsed.error.issues
         .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
