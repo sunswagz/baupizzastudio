@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { authorized } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import { generatePost, selectAndUseLibraryImage } from "@/lib/content";
-import { createWeeklyPlan } from "@/lib/brain";
 import { validateGeneratedPost } from "@/lib/quality";
 
 export const runtime = "nodejs";
@@ -54,36 +53,27 @@ export async function POST(request: Request) {
 
   const now = new Date();
   const results: Array<Record<string, unknown>> = [];
-  const plans = new Map<string, any>();
-  const horizonDays = 7;
   const minLeadMs = 5 * 60 * 1000;
+  // One inexpensive daily batch: prepare tomorrow's two posts only.
+  // Transition rule: never regenerate or backfill any slot before 2026-12-21.
+  const firstAutonomousDate = "2026-12-21";
+  const tomorrow = addLocalDays(now, 1);
+  const targetDate = tomorrow < firstAutonomousDate ? firstAutonomousDate : tomorrow;
 
-  // Maintain a rolling seven-day queue (up to 14 future posts), not merely the next two slots.
-  for (let dayOffset = 0; dayOffset < horizonDays; dayOffset++) {
-    const date = addLocalDays(now, dayOffset);
+  for (const date of [targetDate]) {
     const weekday = weekdayForDate(date);
     const dayIndex = ({ Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 } as Record<string, number>)[weekday] ?? 0;
     const weekStart = mondayOfWeek(new Date(`${date}T12:00:00+07:00`));
 
-    let plan = plans.get(weekStart);
-    if (!plan) {
-      const { data: savedPlan, error: planError } = await supabase.from("weekly_content_plans")
-        .select("plan_json,week_start").eq("brand_id", brand.id).eq("week_start", weekStart)
-        .eq("status", "active").maybeSingle();
-      if (planError) {
-        results.push({ weekStart, error: "Không đọc được kế hoạch tuần: " + planError.message });
-        continue;
-      }
-      try {
-        plan = savedPlan || await createWeeklyPlan(brand.id, weekStart);
-        plans.set(weekStart, plan);
-      } catch (error) {
-        results.push({ weekStart, error: "Không lập được kế hoạch tuần: " + (error instanceof Error ? error.message : "unknown") });
-        continue;
-      }
+    // Reuse a saved plan if one exists, but never spend tokens creating a weekly plan.
+    const { data: savedPlan, error: planError } = await supabase.from("weekly_content_plans")
+      .select("plan_json,week_start").eq("brand_id", brand.id).eq("week_start", weekStart)
+      .eq("status", "active").maybeSingle();
+    if (planError) {
+      results.push({ weekStart, error: "Không đọc được kế hoạch tuần: " + planError.message });
+      continue;
     }
-
-    const planPosts = Array.isArray(plan?.plan_json) ? plan.plan_json : [];
+    const planPosts = Array.isArray(savedPlan?.plan_json) ? savedPlan.plan_json : [];
     for (const slot of SLOTS) {
       const scheduledAt = new Date(`${date}T${slot}:00+07:00`);
       if (scheduledAt.getTime() < now.getTime() + minLeadMs) {
@@ -151,7 +141,8 @@ export async function POST(request: Request) {
     .gte("scheduled_at", now.toISOString());
   return NextResponse.json({
     ok: !countError && results.every(item => !item.error),
-    horizon_days: horizonDays, target_queue_posts: horizonDays * SLOTS.length,
+    generation_mode: "daily_two_posts",
+    target_date: targetDate,
     queued_future_posts: queuedCount ?? null, results,
     ...(countError ? { queue_count_error: countError.message } : {})
   });
