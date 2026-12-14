@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { env } from "@/lib/env";
+import { getEnv } from "@/lib/env";
 import { supabase } from "@/lib/supabase";
 
 export const runtime = "nodejs";
@@ -23,6 +23,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Mã bài viết không hợp lệ." }, { status: 400 });
     }
 
+    const env = getEnv();
     if (!env.META_PAGE_ID || !env.META_PAGE_ACCESS_TOKEN) {
       return NextResponse.json({ error: "Thiếu META_PAGE_ID hoặc META_PAGE_ACCESS_TOKEN trong .env.local." }, { status: 400 });
     }
