@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { env } from "@/lib/env";
+import { getEnv } from "@/lib/env";
 import { supabase } from "@/lib/supabase";
 import { buildLearningSummary } from "@/lib/brain";
 
@@ -8,8 +8,10 @@ export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
   const host = req.headers.get("host") || "";
-  if (!/^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(host))
+  if (!/^(localhost|127\\.0\\.0\\.1)(:\\d+)?$/i.test(host)) {
     return NextResponse.json({ error: "Chỉ cho phép đồng bộ từ ứng dụng trên máy này." }, { status: 403 });
+  }
+  const env = getEnv();
 
   const { data: posts, error } = await supabase.from("content_posts")
     .select("id,meta_post_id").eq("status", "published").not("meta_post_id", "is", null)
@@ -38,8 +40,8 @@ export async function POST(req: Request) {
         if (insertError) throw new Error(insertError.message);
       }
       results.push({ postId: post.id, synced: true });
-    } catch (e) {
-      results.push({ postId: post.id, synced: false, error: e instanceof Error ? e.message : "Unknown error" });
+    } catch (error) {
+      results.push({ postId: post.id, synced: false, error: error instanceof Error ? error.message : "Unknown error" });
     }
   }
 
@@ -47,20 +49,15 @@ export async function POST(req: Request) {
     .select("id").eq("slug", "bau-pizza-quynh-luu").single();
   let learning: unknown = null;
   let learningError: string | null = null;
-  if (brandError || !brand) {
-    learningError = brandError?.message || "Không tìm thấy hồ sơ thương hiệu.";
-  } else {
+  if (brandError || !brand) learningError = brandError?.message || "Không tìm thấy hồ sơ thương hiệu.";
+  else {
     try { learning = await buildLearningSummary(brand.id); }
-    catch (e) { learningError = e instanceof Error ? e.message : "Không tổng hợp được Learning Brain."; }
+    catch (error) { learningError = error instanceof Error ? error.message : "Không tổng hợp được Learning Brain."; }
   }
 
   return NextResponse.json({
-    ok: true,
-    synced: results.filter(x => x.synced).length,
-    failed: results.filter(x => !x.synced).length,
-    results,
-    learning,
-    learningError,
+    ok: true, synced: results.filter(x => x.synced).length,
+    failed: results.filter(x => !x.synced).length, results, learning, learningError,
     note: "Số liệu được lấy trực tiếp từ Meta. Learning Brain chỉ rút ra quan sát khi có đủ dữ liệu thật; không tự tạo lượt tương tác."
   });
 }
