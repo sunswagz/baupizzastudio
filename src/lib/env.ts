@@ -42,9 +42,9 @@ export const env = new Proxy({} as AppEnv, {
     return getEnv()[property];
   },
   set(_target, property: keyof AppEnv, value) {
-    const current = getEnv();
-    (current as Record<string, unknown>)[property as string] = value;
+    // Re-validate after runtime writes (e.g. changing AUTO_PUBLISH in settings).
     process.env[property as string] = String(value);
+    cachedEnv = undefined;
     return true;
   },
 });
