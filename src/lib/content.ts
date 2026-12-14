@@ -253,10 +253,10 @@ Hãy tự chọn một góc marketing phù hợp nhất với ảnh và thương
     throw new Error("Bài viết chưa đạt độ dài kiểm soát; hãy tạo lại.");
   }
 
-  const ctaPattern = /(?:nhắn|inbox|đặt)\\s+(?:tin|bầu|bánh|món|hàng)|liên hệ|đặt bàn/i;
+  const ctaPattern = /(?:nhắn|inbox|đặt)\s+(?:tin|bầu|bánh|món|hàng)|liên hệ|đặt bàn/i;
   const captionWithCta = ctaPattern.test(caption)
     ? caption
-    : `${caption.trim()}\\n\\nNhắn Bầu Pizza Quỳnh Lưu để hỏi món và đặt bánh nhé! ❤️`;
+    : `${caption.trim()}\n\nNhắn Bầu Pizza Quỳnh Lưu để hỏi món và đặt bánh nhé! ❤️`;
   return { topic, caption: addDirectionsLink(captionWithCta, directionsUrl), image_prompt };
 }
 
