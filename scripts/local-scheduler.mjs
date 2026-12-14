@@ -22,11 +22,17 @@ async function callApi(path) {
       method: 'POST',
       headers: { authorization: `Bearer ${SECRET}` },
       cache: 'no-store',
-      signal: AbortSignal.timeout(120000)
+      signal: AbortSignal.timeout(15 * 60 * 1000)
     });
     const body = await response.text();
     console.log(`[${new Date().toISOString()}] ${path} -> ${response.status} ${body.slice(0, 1600)}`);
-    return response.ok;
+    if (!response.ok) return false;
+    try {
+      const parsed = JSON.parse(body);
+      return parsed.ok !== false && !parsed.error;
+    } catch {
+      return true;
+    }
   } catch (error) {
     console.error(`[Scheduler] Gọi ${path} thất bại (${error.message}); sẽ thử lại.`);
     return false;
