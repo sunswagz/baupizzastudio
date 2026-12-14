@@ -1,4 +1,6 @@
-import { env } from './env';
+import { getEnv } from "./env";
+
 export function authorized(request: Request) {
-  return request.headers.get('authorization') === `Bearer ${env.CRON_SECRET}`;
+  const secret = getEnv().CRON_SECRET;
+  return request.headers.get("authorization") === `Bearer ${secret}`;
 }
