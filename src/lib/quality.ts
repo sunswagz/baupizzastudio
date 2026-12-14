@@ -17,6 +17,7 @@ export function validateGeneratedPost(input: { topic: string; caption: string; r
   if (topic.length < 4 || topic.length > 120) issues.push("Tiêu đề nội bộ thiếu hoặc quá dài.");
   if (caption.length < 100) issues.push("Caption quá ngắn (dưới 100 ký tự).");
   if (caption.length > 1800) issues.push("Caption quá dài (trên 1.800 ký tự).");
+  if (!/(?:nhắn|inbox|đặt\\s+(?:bánh|món|hàng)|liên hệ|đặt bàn)/i.test(caption)) issues.push("Bài viết thiếu lời kêu gọi khách nhắn tin hoặc đặt món.");
   if (/^(\{|\[)|```|\b(lorem ipsum|insert caption|your caption)\b/i.test(caption)) issues.push("Caption có vẻ chứa dữ liệu mẫu hoặc định dạng không phải bài đăng.");
   if (/\n\s*\n\s*\n/.test(caption)) issues.push("Caption có quá nhiều đoạn trống liên tiếp.");
   if ((caption.match(/#[\p{L}\p{N}_]+/gu) || []).length > 8) issues.push("Caption có quá nhiều hashtag.");
