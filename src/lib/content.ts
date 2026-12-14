@@ -163,7 +163,7 @@ CẤU TRÚC LINH HOẠT:
 - Thường 2–4 đoạn ngắn, dễ đọc trên Facebook.
 - Hook phải có ý cụ thể, tạo hình dung hoặc gợi một tình huống; không dùng câu chung chung có thể gắn vào bất kỳ quán nào.
 - Phần thân phát triển đúng một ý, không lặp lại hook bằng cách diễn đạt khác.
-- Kết thúc tự nhiên. CTA chỉ xuất hiện khi phù hợp và phải nhẹ nhàng, không phải bài nào cũng “nhắn tin đặt món”.
+- MỖI BÀI ĐỀU PHẢI CÓ CTA rõ ràng, tự nhiên để khách nhắn tin Fanpage hỏi món/đặt bánh. Không được bỏ CTA; thay đổi cách diễn đạt để tránh lặp. Không tự bịa dịch vụ hoặc ưu đãi.
 - Không đặt câu hỏi tương tác cho có. Chỉ hỏi khi câu hỏi thật sự thú vị và liên quan trực tiếp đến ảnh.
 
 EMOJI, HASHTAG VÀ THÔNG TIN QUÁN:
@@ -253,7 +253,11 @@ Hãy tự chọn một góc marketing phù hợp nhất với ảnh và thương
     throw new Error("Bài viết chưa đạt độ dài kiểm soát; hãy tạo lại.");
   }
 
-  return { topic, caption: addDirectionsLink(caption, directionsUrl), image_prompt };
+  const ctaPattern = /(?:nhắn|inbox|đặt)\s+(?:tin|bầu|bánh|món|hàng)|liên hệ|đặt bàn/i;
+  const captionWithCta = ctaPattern.test(caption)
+    ? caption
+    : `${caption.trim()}\n\nNhắn Bầu Pizza Quỳnh Lưu để hỏi món và đặt bánh nhé! ❤️`;
+  return { topic, caption: addDirectionsLink(captionWithCta, directionsUrl), image_prompt };
 }
 
 /**
