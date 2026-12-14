@@ -1,8 +1,8 @@
 import OpenAI from "openai";
-import { env, brandFacts } from "./env";
+import { getBrandFacts, getEnv } from "./env";
 import { supabase } from "./supabase";
 
-const openai = new OpenAI({ apiKey: env.OPENAI_API_KEY });
+function getOpenAI() { return new OpenAI({ apiKey: getEnv().OPENAI_API_KEY }); }
 
 export type GeneratedPost = {
   topic: string;
@@ -60,6 +60,10 @@ export async function generatePost(
   imageUrl?: string,
   strategyBrief?: string
 ): Promise<GeneratedPost> {
+  const env = getEnv();
+  const brandFacts = getBrandFacts();
+  const openai = getOpenAI();
+
   // Always load the latest saved brand memory; never rely only on hard-coded defaults.
   const { data: brand, error: brandError } = await supabase
     .from("brand_profiles")
