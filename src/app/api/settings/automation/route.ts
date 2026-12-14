@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { env } from "@/lib/env";
+import { getEnv } from "@/lib/env";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,13 +27,19 @@ async function writeSetting(key: string, value: string) {
 
 export async function GET(req: Request) {
   if (!localOnly(req)) return NextResponse.json({ error: "Local desktop only." }, { status: 403 });
-  return NextResponse.json({ enabled: env.AUTO_PUBLISH === "true", tokenConfigured: !!env.META_PAGE_ACCESS_TOKEN });
+  try {
+    const env = getEnv();
+    return NextResponse.json({ enabled: env.AUTO_PUBLISH === "true", tokenConfigured: !!env.META_PAGE_ACCESS_TOKEN });
+  } catch (error) {
+    return NextResponse.json({ error: error instanceof Error ? error.message : "Cấu hình chưa đầy đủ." }, { status: 503 });
+  }
 }
 
 export async function POST(req: Request) {
   if (!localOnly(req)) return NextResponse.json({ error: "Local desktop only." }, { status: 403 });
   try {
     const body = await req.json();
+    const env = getEnv();
     const enabled = body?.enabled === true;
     if (enabled) {
       if (!env.META_PAGE_ID || !env.META_PAGE_ACCESS_TOKEN) {
