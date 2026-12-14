@@ -1,10 +1,12 @@
 import OpenAI from "openai";
-import { env } from "./env";
+import { getEnv } from "./env";
 import { supabase } from "./supabase";
 
-const ai = new OpenAI({ apiKey: env.OPENAI_API_KEY });
+function getOpenAI() { return new OpenAI({ apiKey: getEnv().OPENAI_API_KEY }); }
 
 export async function createWeeklyPlan(brandId: string, weekStart: string) {
+  const env = getEnv();
+  const ai = getOpenAI();
   const [{ data: brand, error: brandError }, { data: dna }, { data: pillars, error: pillarError },
     { data: recent, error: recentError }, { data: insights }] = await Promise.all([
     supabase.from("brand_profiles").select("page_name,brand_facts,posting_times,timezone").eq("id", brandId).single(),
@@ -62,6 +64,8 @@ export async function createWeeklyPlan(brandId: string, weekStart: string) {
 
 /** Learning is strictly evidence-based: no insight is generated until real analytics exist. */
 export async function buildLearningSummary(brandId: string) {
+  const env = getEnv();
+  const ai = getOpenAI();
   const { data: published, error: postError } = await supabase.from("content_posts")
     .select("id").eq("brand_id", brandId).eq("status", "published");
   if (postError) throw new Error("Không đọc được bài đã đăng: " + postError.message);
