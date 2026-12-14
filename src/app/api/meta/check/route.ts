@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { env } from "@/lib/env";
+import { getEnv } from "@/lib/env";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -29,6 +29,7 @@ async function persistMetaConfig(pageId: string, pageToken: string) {
   }
   await fs.mkdir(path.dirname(configPath), { recursive: true });
   await fs.writeFile(configPath, lines.join("\n").replace(/\n*$/, "\n"), { encoding: "utf8", mode: 0o600 });
+  const env = getEnv();
   env.META_PAGE_ID = pageId;
   env.META_PAGE_ACCESS_TOKEN = pageToken;
   process.env.META_PAGE_ID = pageId;
@@ -38,6 +39,7 @@ async function persistMetaConfig(pageId: string, pageToken: string) {
 export async function POST(req: Request) {
   if (!localOnly(req)) return NextResponse.json({ error: "Chỉ cho phép kiểm tra Meta từ ứng dụng Desktop trên máy này." }, { status: 403 });
   try {
+    const env = getEnv();
     const { pageId, pageToken } = await req.json();
     if (!/^\d{5,30}$/.test(String(pageId || "")) || typeof pageToken !== "string" || pageToken.length < 20) {
       return NextResponse.json({ error: "Page ID hoặc Page Access Token không hợp lệ." }, { status: 400 });
